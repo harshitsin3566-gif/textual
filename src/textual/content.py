@@ -34,6 +34,7 @@ from textual.selection import Selection
 from textual.strip import Strip
 from textual.style import Style
 from textual.visual import RenderOptions, RulesMap, Visual
+from rich.measure import Measurement
 
 __all__ = ["ContentType", "Content", "Span"]
 
@@ -1448,6 +1449,13 @@ class Content(Visual):
         from rich.segment import Segments
 
         return Segments(self.render_segments(Style(), "\n"))
+
+    def _rich_measure_(self, console, options) -> Measurement:
+        lines = self.plain.splitlines()
+        max_width = max((cell_len(line) for line in lines), default=0)
+        words = self.plain.split()
+        min_width = max((cell_len(word) for word in words), default=max_width)
+        return Measurement(min_width, max_width)
 
     def _divide_spans(self, offsets: tuple[int, ...]) -> list[tuple[Span, int, int]]:
         """Divide content from a list of offset to cut.

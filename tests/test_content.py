@@ -587,3 +587,16 @@ def test_blank_method(
     assert blank.plain == text
     assert blank.spans == spans
     assert blank.cell_length == cell_length
+
+
+def test_content_rich_measure() -> None:
+    from rich.console import Console
+
+    console = Console()
+    content = Content.from_markup(
+        "[b]A much longer label that should widen the column[/b]"
+    )
+    measurement = content._rich_measure_(console, console.options)
+    assert measurement.maximum == len(
+        "A much longer label that should widen the column"
+    )
